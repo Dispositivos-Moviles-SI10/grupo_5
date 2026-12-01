@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Line } from 'react-native-svg';
 import { User } from 'lucide-react-native';
 import PrimaryButton from '../components/PrimaryButton';
-import { colors } from '../theme';
+import { colors, typography, spacing, radius, shadow } from '../theme';
 import { useCreatorAnalysis } from '../hooks/useCreatorAnalysis';
 import type { AudienceAudit } from '../../domain/audience-audit/AudienceAudit';
 import { MIN_AUDIT_SAMPLE_SIZE } from '../../domain/audience-audit/AudienceAudit';
@@ -29,6 +29,16 @@ const TRAIT_LABELS: Record<BigFiveTrait, string> = {
 const CHART_W = 313;
 const CHART_H = 160;
 const CHART_PAD = 12;
+
+const AVATAR_SIZE = 48;
+const AVATAR_ICON_SIZE = 24;
+const TRACK_HEIGHT = 8;
+const LEGEND_LINE_W = 16;
+const LEGEND_LINE_H = 3;
+const LEGEND_ITEM_GAP = 6;
+const LEGEND_LINE_RADIUS = 2;
+const PERFIL_PADDING_VERTICAL = 14;
+const PERFIL_GAP = 6;
 
 function suave(p: [number, number][]) {
   let d = `M${p[0][0]} ${p[0][1]}`;
@@ -84,7 +94,7 @@ function Avatar({ uri }: { uri: string | null }) {
       {uri && !failed ? (
         <Image source={{ uri }} style={styles.avatarImg} onError={() => setFailed(true)} />
       ) : (
-        <User size={24} color={colors.indigo} />
+        <User size={AVATAR_ICON_SIZE} color={colors.text.accent} />
       )}
     </View>
   );
@@ -130,7 +140,7 @@ export default function DashboardScreen({ onNext }: Props) {
         </View>
 
         <View style={styles.card}>
-          <View style={{ gap: 4 }}>
+          <View style={{ gap: spacing.xs }}>
             <Text style={styles.cardTitle}>Autenticidad de Audiencia (Ley de Benford)</Text>
             {score !== null ? (
               <Text style={styles.organic}>Puntaje orgánico: {Math.round(score)}/100</Text>
@@ -149,28 +159,28 @@ export default function DashboardScreen({ onNext }: Props) {
                 viewBox={`0 0 ${CHART_W} ${CHART_H}`}
                 preserveAspectRatio="none"
               >
-                {[0.5, 80, 159.5].map((y) => (
+                {[0.5, CHART_H / 2, CHART_H - 0.5].map((y) => (
                   <Line
                     key={y}
                     x1={0}
                     x2={CHART_W}
                     y1={y}
                     y2={y}
-                    stroke={colors.border}
+                    stroke={colors.border.default}
                     strokeWidth={1}
                     strokeDasharray="4 4"
                   />
                 ))}
                 <Path
                   d={curvas.expected}
-                  stroke={colors.placeholder}
+                  stroke={colors.chart.expected}
                   strokeWidth={2}
                   strokeDasharray="6 4"
                   fill="none"
                 />
                 <Path
                   d={curvas.observed}
-                  stroke={colors.indigo}
+                  stroke={colors.chart.observed}
                   strokeWidth={3}
                   strokeLinecap="round"
                   fill="none"
@@ -192,24 +202,24 @@ export default function DashboardScreen({ onNext }: Props) {
           {curvas && (
             <View style={styles.legend}>
               <View style={styles.legendItem}>
-                <View style={[styles.legendLine, { backgroundColor: colors.indigo }]} />
-                <Text style={styles.axisText}>Observado</Text>
+                <View style={[styles.legendLine, { backgroundColor: colors.chart.observed }]} />
+                <Text style={styles.legendText}>Observado</Text>
               </View>
               <View style={styles.legendItem}>
-                <View style={[styles.legendLine, { backgroundColor: colors.placeholder }]} />
-                <Text style={styles.axisText}>Esperado (Benford)</Text>
+                <View style={[styles.legendLine, { backgroundColor: colors.chart.expected }]} />
+                <Text style={styles.legendText}>Esperado (Benford)</Text>
               </View>
-              <Text style={styles.axisText}>% por primer dígito</Text>
+              <Text style={styles.note}>% por primer dígito</Text>
             </View>
           )}
           <Text style={styles.note}>{AUDIT_SHORT_NOTE}</Text>
         </View>
 
-        <View style={styles.card}>
+        <View style={[styles.card, { gap: spacing.md }]}>
           <Text style={styles.cardTitle}>Análisis Psicológico (Big Five)</Text>
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: spacing.md }}>
             {rasgos.map((r) => (
-              <View key={r.key} style={{ gap: 8 }}>
+              <View key={r.key} style={{ gap: spacing.sm }}>
                 <View style={styles.row}>
                   <Text style={styles.rasgo}>{r.label}</Text>
                   {r.v !== null ? (
@@ -237,8 +247,6 @@ export default function DashboardScreen({ onNext }: Props) {
 
         <PrimaryButton
           label="Ver Concordancia con Marcas"
-          backgroundColor={colors.indigo}
-          height={51}
           onPress={onNext}
         />
       </ScrollView>
@@ -247,65 +255,73 @@ export default function DashboardScreen({ onNext }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
-  content: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 24, gap: 16 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  headerText: { flex: 1, gap: 4 },
-  hello: { fontSize: 28, fontWeight: '700', color: colors.text },
-  sub: { fontSize: 14, color: colors.textMuted },
+  safe: { flex: 1, backgroundColor: colors.bg.page },
+  content: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm, paddingBottom: spacing.lg, gap: spacing.xl },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
+  headerText: { flex: 1, gap: spacing.xs },
+  hello: { ...typography.titleLarge, color: colors.text.primary },
+  sub: { ...typography.secondary, color: colors.text.secondary },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.indigoSoft,
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: radius.full,
+    backgroundColor: colors.bg.soft,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  avatarImg: { width: 48, height: 48 },
+  avatarImg: { width: AVATAR_SIZE, height: AVATAR_SIZE },
   card: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: 16,
-    gap: 16,
+    borderColor: colors.border.default,
+    borderRadius: radius.lg,
+    padding: spacing.xl,
+    gap: spacing.lg,
+    ...shadow.soft,
   },
-  cardTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-  organic: { fontSize: 13, fontWeight: '600', color: colors.green },
-  noScore: { fontSize: 13, fontWeight: '600', color: colors.textGray },
-  note: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
-  chartEmpty: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 12 },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  legendLine: { width: 16, height: 3, borderRadius: 2 },
+  cardTitle: { ...typography.titleMedium, color: colors.text.primary },
+  organic: { ...typography.bodyStrong, color: colors.text.success },
+  noScore: { ...typography.bodyStrong, color: colors.text.secondary },
+  note: { ...typography.note, color: colors.text.muted },
+  chartEmpty: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.md,
+    backgroundColor: colors.bg.page,
+    borderRadius: radius.md,
+  },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: spacing.sm, columnGap: spacing.lg },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: LEGEND_ITEM_GAP },
+  legendLine: { width: LEGEND_LINE_W, height: LEGEND_LINE_H, borderRadius: LEGEND_LINE_RADIUS },
+  legendText: { ...typography.note, color: colors.text.secondary },
   chart: {
-    height: 160,
-    backgroundColor: colors.bg,
-    borderRadius: 12,
+    height: CHART_H,
     overflow: 'hidden',
   },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
-  axisText: { fontSize: 12, color: colors.textMuted },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  rasgo: { fontSize: 14, fontWeight: '500', color: colors.text },
-  rasgoValue: { fontSize: 14, fontWeight: '600', color: colors.indigo },
-  rasgoMissing: { fontSize: 13, fontWeight: '500', color: colors.textMuted },
+  axisText: { ...typography.label, color: colors.text.muted },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
+  rasgo: { ...typography.secondaryStrong, color: colors.text.primary },
+  rasgoValue: { ...typography.bodyStrong, color: colors.text.accent },
+  rasgoMissing: { ...typography.note, color: colors.text.muted },
   track: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.gray100,
+    height: TRACK_HEIGHT,
+    borderRadius: radius.full,
+    backgroundColor: colors.bg.subtle,
     overflow: 'hidden',
   },
-  fill: { height: 8, borderRadius: 4, backgroundColor: colors.indigo },
+  fill: { height: TRACK_HEIGHT, borderRadius: radius.full, backgroundColor: colors.chart.observed },
   perfil: {
-    backgroundColor: colors.bg,
+    backgroundColor: colors.bg.page,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 12,
-    gap: 8,
+    borderColor: colors.border.default,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: PERFIL_PADDING_VERTICAL,
+    gap: PERFIL_GAP,
   },
-  perfilLabel: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
-  perfilText: { fontSize: 13, lineHeight: 18, color: colors.text },
+  perfilLabel: { ...typography.note, color: colors.text.muted },
+  perfilText: { ...typography.secondary, color: colors.text.primary },
 });

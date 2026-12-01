@@ -5,7 +5,7 @@ import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import Logo from '../components/Logo';
 import PrimaryButton from '../components/PrimaryButton';
 import { useCreatorAnalysis } from '../hooks/useCreatorAnalysis';
-import { colors } from '../theme';
+import { colors, typography, spacing, radius } from '../theme';
 
 type Props = { usuario: string; onDone: () => void; onBack: () => void };
 
@@ -15,7 +15,13 @@ const STEPS = [
   'Analizando rasgos Big Five (IA)...',
 ];
 
-const R = 83;
+const SPINNER_SIZE = 180;
+const STROKE = 14;
+const LOGO_SIZE = 96;
+const DOT_SIZE = 6;
+const USER_PILL_PADDING_VERTICAL = 6;
+const PROGRESS_GAP = 40;
+const R = (SPINNER_SIZE - STROKE) / 2;
 const C = 2 * Math.PI * R;
 
 export default function LoadingScreen({ usuario, onDone, onBack }: Props) {
@@ -81,28 +87,28 @@ export default function LoadingScreen({ usuario, onDone, onBack }: Props) {
         <View style={styles.progress}>
           <View style={styles.spinner}>
             <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate }] }]}>
-              <Svg width={180} height={180} viewBox="0 0 180 180">
+              <Svg width={SPINNER_SIZE} height={SPINNER_SIZE} viewBox={`0 0 ${SPINNER_SIZE} ${SPINNER_SIZE}`}>
                 <Defs>
                   <LinearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                    <Stop offset="0" stopColor="#A5ECF5" />
-                    <Stop offset="0.5" stopColor="#10B981" />
-                    <Stop offset="1" stopColor="#2563EB" />
+                    <Stop offset="0" stopColor={colors.text.onBrandAccent} />
+                    <Stop offset="0.5" stopColor={colors.action.positive} />
+                    <Stop offset="1" stopColor={colors.action.primary} />
                   </LinearGradient>
                 </Defs>
-                <Circle cx={90} cy={90} r={R} stroke="#1B2538" strokeWidth={14} fill="none" />
+                <Circle cx={SPINNER_SIZE / 2} cy={SPINNER_SIZE / 2} r={R} stroke={colors.bg.brandCard} strokeWidth={STROKE} fill="none" />
                 <Circle
-                  cx={90}
-                  cy={90}
+                  cx={SPINNER_SIZE / 2}
+                  cy={SPINNER_SIZE / 2}
                   r={R}
                   stroke="url(#g)"
-                  strokeWidth={14}
+                  strokeWidth={STROKE}
                   fill="none"
                   strokeDasharray={`${C * 0.75} ${C}`}
                   strokeLinecap="round"
                 />
               </Svg>
             </Animated.View>
-            <Logo size={96} />
+            <Logo size={LOGO_SIZE} />
           </View>
 
           <View style={styles.steps}>
@@ -110,7 +116,11 @@ export default function LoadingScreen({ usuario, onDone, onBack }: Props) {
               <View key={s} style={styles.step}>
                 <View style={styles.dot} />
                 <Text
-                  style={[styles.stepText, i === active && { color: colors.white }]}
+                  style={[
+                    styles.stepText,
+                    i <= active && styles.stepTextReached,
+                    i === active && styles.stepTextActive,
+                  ]}
                 >
                   {s}
                 </Text>
@@ -134,32 +144,40 @@ export default function LoadingScreen({ usuario, onDone, onBack }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.navy },
+  safe: { flex: 1, backgroundColor: colors.bg.brand },
   flex: { flex: 1 },
-  content: { flex: 1, paddingHorizontal: 24, paddingTop: 40, paddingBottom: 40, gap: 32 },
-  header: { gap: 12 },
-  title: { fontSize: 28, fontWeight: '700', color: colors.white },
+  content: {
+    flex: 1,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.xxl,
+    paddingBottom: spacing.lg,
+    gap: spacing.xl,
+  },
+  header: { gap: spacing.md },
+  title: { ...typography.titleLarge, color: colors.text.onBrand },
   userBlock: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.navyCard,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    backgroundColor: colors.bg.brandCard,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: USER_PILL_PADDING_VERTICAL,
   },
-  userText: { fontSize: 16, fontWeight: '600', color: colors.cyan },
-  progress: { alignItems: 'center', gap: 24 },
-  spinner: { width: 180, height: 180, alignItems: 'center', justifyContent: 'center' },
-  steps: { alignSelf: 'stretch', gap: 12 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.cyan },
-  stepText: { flex: 1, fontSize: 14, color: colors.mist },
+  userText: { ...typography.secondaryStrong, color: colors.text.onBrandAccent },
+  progress: { alignItems: 'center', gap: PROGRESS_GAP, paddingVertical: spacing.xl },
+  spinner: { width: SPINNER_SIZE, height: SPINNER_SIZE, alignItems: 'center', justifyContent: 'center' },
+  steps: { alignSelf: 'stretch', gap: spacing.xs, paddingHorizontal: spacing.xl },
+  step: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  dot: { width: DOT_SIZE, height: DOT_SIZE, borderRadius: radius.full, backgroundColor: colors.text.onBrandAccent },
+  stepText: { flex: 1, ...typography.secondary, color: colors.chart.expected },
+  stepTextReached: { color: colors.text.onBrand },
+  stepTextActive: { ...typography.secondaryStrong },
   errorBox: {
-    backgroundColor: colors.navyCard,
-    borderRadius: 16,
-    padding: 16,
-    gap: 8,
+    backgroundColor: colors.bg.brandCard,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    gap: spacing.sm,
   },
-  errorTitle: { fontSize: 16, fontWeight: '600', color: colors.white },
-  errorText: { fontSize: 14, lineHeight: 20, color: colors.mist },
-  footer: { fontSize: 13, color: colors.mist, textAlign: 'center' },
+  errorTitle: { ...typography.bodyStrong, color: colors.text.onBrand },
+  errorText: { ...typography.secondary, color: colors.chart.expected },
+  footer: { ...typography.note, color: colors.chart.expected, textAlign: 'center' },
 });

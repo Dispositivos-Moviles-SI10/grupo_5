@@ -15,7 +15,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#081223"
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

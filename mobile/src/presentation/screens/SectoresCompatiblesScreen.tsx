@@ -2,7 +2,6 @@ import React from 'react';
 import {
   View,
   Text,
-  Pressable,
   StyleSheet,
   ScrollView,
   StatusBar,
@@ -28,28 +27,14 @@ import {
   Wallet,
 } from 'lucide-react-native';
 import type { LucideIcon } from 'lucide-react-native';
+import PrimaryButton from '../components/PrimaryButton';
+import { colors, typography, spacing, radius, shadow } from '../theme';
 import { useCreatorAnalysis } from '../hooks/useCreatorAnalysis';
 import type { SectorAffinity } from '../../domain/brand-matching/SectorAffinity';
 
-const colors = {
-  bg: '#F9FAFB',
-  card: '#FFFFFF',
-  border: '#E5E7EB',
-  title: '#111827',
-  muted: '#6B7280',
-  blue: '#2563EB',
-  blueSoft: '#EFF6FF',
-  green: '#25EB9F',
-  slate: '#6F7E9D',
-  white: '#FFFFFF',
-};
-
-// Si usas @expo-google-fonts/inter, reemplaza por 'Inter_700Bold', 'Inter_600SemiBold', etc.
-const fonts = {
-  regular: undefined as string | undefined,
-  semibold: undefined as string | undefined,
-  bold: undefined as string | undefined,
-};
+const ICON_BOX_SIZE = 40;
+const SECTOR_ICON_SIZE = 20;
+const CARD_PADDING = 20;
 
 // Palabras clave (sin tildes, en minúsculas) → ícono. Gana la primera que aparezca en la categoría.
 const CATEGORY_ICONS: readonly [readonly string[], LucideIcon][] = [
@@ -87,7 +72,7 @@ function SectorCard({ category, reason }: SectorAffinity) {
     <View style={styles.card}>
       <View style={styles.cardTop}>
         <View style={styles.iconBox}>
-          <Icon size={20} color={colors.blue} />
+          <Icon size={SECTOR_ICON_SIZE} color={colors.action.primary} />
         </View>
         <Text style={styles.cardName}>{category}</Text>
       </View>
@@ -126,9 +111,11 @@ export default function SectoresCompatiblesScreen({
           {!creator ? (
             <Text style={styles.empty}>No hay un análisis cargado.</Text>
           ) : sectores.length === 0 ? (
-            <Text style={styles.empty}>
-              El análisis no identificó sectores afines para este perfil.
-            </Text>
+            <View style={styles.emptyCard}>
+              <Text style={styles.empty}>
+                El análisis no identificó sectores afines para este perfil.
+              </Text>
+            </View>
           ) : (
             sectores.map((item, i) => (
               <SectorCard key={`${item.category}-${i}`} {...item} />
@@ -137,27 +124,18 @@ export default function SectoresCompatiblesScreen({
         </View>
 
         <View style={styles.actions}>
-          <Pressable
+          <PrimaryButton
+            label="Contactar Influencer"
             onPress={onContact}
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: colors.green },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.buttonText}>Contactar Influencer</Text>
-          </Pressable>
-
-          <Pressable
+            backgroundColor={colors.action.positive}
+            textColor={colors.text.onPositive}
+          />
+          <PrimaryButton
+            label="Cancelar Contratación"
             onPress={onCancel}
-            style={({ pressed }) => [
-              styles.button,
-              { backgroundColor: colors.slate },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.buttonText}>Cancelar Contratación</Text>
-          </Pressable>
+            backgroundColor={colors.action.neutral}
+            textColor={colors.text.onPrimary}
+          />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -165,75 +143,45 @@ export default function SectoresCompatiblesScreen({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg },
+  safe: { flex: 1, backgroundColor: colors.bg.page },
   content: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 32,
-    gap: 24,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
+    gap: spacing.xl,
   },
-  header: { gap: 8 },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: colors.title,
-    fontFamily: fonts.bold,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.muted,
-    fontFamily: fonts.regular,
-  },
-  list: { gap: 16 },
+  header: { gap: spacing.xs },
+  title: { ...typography.titleLarge, color: colors.text.primary },
+  subtitle: { ...typography.secondary, color: colors.text.secondary },
+  list: { gap: spacing.md },
   card: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.bg.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: 16,
-    gap: 12,
+    borderColor: colors.border.default,
+    borderRadius: radius.lg,
+    padding: CARD_PADDING,
+    gap: spacing.md,
+    ...shadow.soft,
   },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   iconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: colors.blueSoft,
+    width: ICON_BOX_SIZE,
+    height: ICON_BOX_SIZE,
+    borderRadius: radius.md,
+    backgroundColor: colors.bg.soft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardName: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.title,
-    fontFamily: fonts.semibold,
+  cardName: { flex: 1, ...typography.bodyStrong, color: colors.text.primary },
+  cardReason: { ...typography.secondary, color: colors.text.secondary },
+  emptyCard: {
+    backgroundColor: colors.bg.surface,
+    borderWidth: 1,
+    borderColor: colors.border.default,
+    borderRadius: radius.lg,
+    padding: CARD_PADDING,
   },
-  cardReason: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.muted,
-    fontFamily: fonts.regular,
-  },
-  empty: {
-    fontSize: 14,
-    color: colors.muted,
-    fontFamily: fonts.regular,
-  },
-  actions: { gap: 24, marginTop: 'auto' },
-  button: {
-    height: 63,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 18,
-  },
-  buttonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.white,
-    fontFamily: fonts.semibold,
-  },
-  pressed: { opacity: 0.85 },
+  empty: { ...typography.secondary, color: colors.text.secondary },
+  actions: { gap: spacing.md, marginTop: 'auto' },
 });

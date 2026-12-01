@@ -3,7 +3,14 @@ import { View, Text, StyleSheet, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { User, Check } from 'lucide-react-native';
 import PrimaryButton from '../components/PrimaryButton';
-import { colors } from '../theme';
+import { colors, typography, spacing, radius } from '../theme';
+
+const AVATAR_SIZE = 104;
+const USER_ICON_SIZE = 52;
+const BADGE_SIZE = 32;
+const CHECK_ICON_SIZE = 16;
+const BADGE_BORDER_WIDTH = 3;
+const BADGE_OFFSET = -2;
 
 type Props = { usuario: string; onHome: () => void };
 
@@ -15,10 +22,10 @@ export default function PropuestaScreen({ usuario, onHome }: Props) {
         <View style={styles.center}>
           <View style={styles.avatarWrap}>
             <View style={styles.avatar}>
-              <User size={52} color={colors.placeholder} strokeWidth={1.5} />
+              <User size={USER_ICON_SIZE} color={colors.text.muted} />
             </View>
             <View style={styles.badge}>
-              <Check size={16} color={colors.white} strokeWidth={3} />
+              <Check size={CHECK_ICON_SIZE} color={colors.text.onPositive} />
             </View>
           </View>
 
@@ -31,9 +38,8 @@ export default function PropuestaScreen({ usuario, onHome }: Props) {
 
         <PrimaryButton
           label="Volver al Inicio"
-          height={56}
-          backgroundColor={colors.gray100}
-          textColor={colors.blue}
+          backgroundColor={colors.bg.subtle}
+          textColor={colors.text.accent}
           onPress={onHome}
         />
       </View>
@@ -42,44 +48,45 @@ export default function PropuestaScreen({ usuario, onHome }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.white },
-  content: { flex: 1, paddingHorizontal: 32, paddingTop: 40, paddingBottom: 40 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  avatarWrap: { width: 120, height: 120 },
+  safe: { flex: 1, backgroundColor: colors.bg.page },
+  content: {
+    flex: 1,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
+    gap: spacing.xl,
+  },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
+  avatarWrap: { width: AVATAR_SIZE, height: AVATAR_SIZE },
   avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: colors.border,
-    borderWidth: 2,
-    borderColor: '#D1D5DB',
+    width: AVATAR_SIZE,
+    height: AVATAR_SIZE,
+    borderRadius: radius.full,
+    backgroundColor: colors.bg.subtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
   badge: {
     position: 'absolute',
-    right: 4,
-    bottom: 4,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.green,
-    borderWidth: 2,
-    borderColor: colors.white,
+    right: BADGE_OFFSET,
+    bottom: BADGE_OFFSET,
+    width: BADGE_SIZE,
+    height: BADGE_SIZE,
+    borderRadius: radius.full,
+    backgroundColor: colors.action.positive,
+    borderWidth: BADGE_BORDER_WIDTH,
+    borderColor: colors.bg.page,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
-    marginTop: 32,
-    fontSize: 28,
-    fontWeight: '700',
-    color: colors.text,
+    ...typography.titleLarge,
+    color: colors.text.primary,
     textAlign: 'center',
   },
   desc: {
-    marginTop: 16,
-    fontSize: 15,
-    color: colors.textGray,
+    ...typography.secondary,
+    color: colors.text.secondary,
     textAlign: 'center',
   },
 });

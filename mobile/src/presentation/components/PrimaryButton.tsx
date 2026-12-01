@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, Text, StyleSheet, ViewStyle } from 'react-native';
-import { colors } from '../theme';
+import { colors, typography, radius } from '../theme';
+
+const BUTTON_HEIGHT = 56;
 
 type Props = {
   label: string;
@@ -15,9 +17,9 @@ type Props = {
 export default function PrimaryButton({
   label,
   onPress,
-  backgroundColor = colors.blue,
-  textColor = colors.white,
-  height = 63,
+  backgroundColor = colors.action.primary,
+  textColor = colors.text.onPrimary,
+  height = BUTTON_HEIGHT,
   disabled,
   style,
 }: Props) {
@@ -40,13 +42,12 @@ export default function PrimaryButton({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: 12,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 18,
     alignSelf: 'stretch',
   },
-  text: { fontSize: 16, fontWeight: '600' },
+  text: { ...typography.button },
   disabled: { opacity: 0.5 },
   pressed: { opacity: 0.85 },
 });
